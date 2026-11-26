@@ -389,6 +389,25 @@ function ShownIcons(parent)
   return t
 end
 function Same(a, b) return rawequal(a, b) end
+-- The addon's named frames you'd see: shown with every parent. A frame that only holds others
+-- draws nothing of its own (it counts through them), nor do the empty spots things hang from
+EMPTY = { PriestGodWeakened = true }
+function VisibleFrames()
+  local out = {}
+  for name, f in pairs(NAMED) do
+    local p, seen = f, true
+    while p do
+      if not rawget(p, "shown") then seen = false break end
+      p = rawget(p, "parent")
+    end
+    local holder = false
+    for _, c in ipairs(FRAMES) do if rawequal(rawget(c, "parent"), f) then holder = true break end end
+    if seen and not holder and not EMPTY[name] and not name:find("Spot$") and not name:find("Minimap")
+      and not name:find("Options") then out[#out + 1] = name end
+  end
+  table.sort(out)
+  return out
+end
 function Fire(event, ...) for _, f in ipairs(FRAMES) do if f.events[event] and f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end end end
 ''')
 
@@ -548,9 +567,12 @@ if len(sys.argv) > 3 and sys.argv[3] == "mage":
                 seen.append("mover " + f.moverKey)
         return seen
 
+    G.RunTimers()
+    ns.RefreshAll()  # every refresher, as the options do
     for update in (ns.UpdateBuffs, ns.UpdateShield, ns.UpdateMana, ns.UpdateWand, ns.UpdateRange, ns.UpdateThreat,
                    ns.UpdateDots, ns.UpdateProcsSample, ns.UpdateInterrupt):
         update()
+    check(list(G.VisibleFrames().values()) == [], f"no named frame of the addon shows: {list(G.VisibleFrames().values())}")
     check(visible() == [], f"a mage sees nothing of PriestGod: {visible()}")
     S.group = True
     S.threat = lua.table(True, 3, 100, 130)
@@ -563,7 +585,8 @@ if len(sys.argv) > 3 and sys.argv[3] == "mage":
     check(not ns.unlocked and visible() == [], "from the minimap button or the options either")
     for word in ("procs", "dots", "wand", "silence", "cooldowns"):
         slash(word)
-    check(visible() == [], f"trying the samples shows nothing either: {visible()}")
+    check(visible() == [] and list(G.VisibleFrames().values()) == [],
+          f"trying the samples shows nothing either: {visible()} {list(G.VisibleFrames().values())}")
     check(G.NAMED["PriestGodMinimapButton"].shown, "only the minimap button stays")
     out = slash("buffs")
     check(len(out) >= 2, "a command you type still answers")
