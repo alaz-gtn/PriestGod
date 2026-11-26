@@ -1,0 +1,32 @@
+## Interface: 16001
+## Title: PriestGod
+## Notes: Quality of life for priests: clickable reminders for Fortitude, Inner Fire, Divine Spirit, Shadowform, your racial buff, gathering tracking, your group's missing buffs, low reagents, worn gear, full bags and food, a Power Word: Shield bar with Weakened Soul, a five-second rule bar, a wand swing timer, small animations for Spirit Tap, Dark Inspiration, Inner Focus, Focused Casting and Power Infusion, your big cooldowns back, your effects on your target with their seconds, Silence ready when your target casts, range to your target and an aggro warning. /priestgod
+## Notes-esES: Mejoras para sacerdotes: avisos clicables de Entereza, Fuego interno, Espíritu divino, Forma de las Sombras, bufo racial, rastreo de recolección, bufos que le faltan al grupo, reactivos bajos, equipo gastado, bolsas llenas y comida, barra de Palabra de poder: escudo con Alma debilitada, barra de la regla de los 5 segundos, barra de golpe de la varita, animaciones pequeñas con Spirit Tap, Dark Inspiration, Foco interno, Focused Casting e Infusión de poder, aviso de tus cooldowns importantes, tus efectos en el objetivo con sus segundos, Silencio listo cuando el objetivo lanza, distancia al objetivo y aviso de agro. /sacerdote
+## Notes-esMX: Mejoras para sacerdotes: avisos clicables de Entereza, Fuego interno, Espíritu divino, Forma de las Sombras, bufo racial, rastreo de recolección, bufos que le faltan al grupo, reactivos bajos, equipo gastado, bolsas llenas y comida, barra de Palabra de poder: escudo con Alma debilitada, barra de la regla de los 5 segundos, barra de golpe de la varita, animaciones pequeñas con Spirit Tap, Dark Inspiration, Foco interno, Focused Casting e Infusión de poder, aviso de tus cooldowns importantes, tus efectos en el objetivo con sus segundos, Silencio listo cuando el objetivo lanza, distancia al objetivo y aviso de agro. /sacerdote
+## Author: wowforeverplus
+## Version: 1.0.0
+## Category: Class
+## SavedVariables: PriestGodDB
+## SavedVariablesPerCharacter: PriestGodCharDB
+## IconTexture: Interface\AddOns\PriestGod\media\icon
+## X-License: GPL-3.0-or-later
+## X-Curse-Project-ID: 1832588
+
+Locales.lua
+Init.lua
+Gathering.lua
+Reagents.lua
+GroupBuffs.lua
+Repair.lua
+Buffs.lua
+Shield.lua
+Mana.lua
+Wand.lua
+Procs.lua
+Cooldowns.lua
+Dots.lua
+Interrupt.lua
+Respec.lua
+Range.lua
+MinimapButton.lua
+Options.lua

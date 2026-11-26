@@ -1,0 +1,14 @@
+# 1.0.0
+
+First release, in English and Spanish.
+
+- **Clickable reminders** in one row above your character, all the same size with a thin black edge: Power Word: Fortitude, Inner Fire, Divine Spirit, Shadowform (also in combat, the wrong form for shadow), your race's own buff (Touch of Weakness or Shadowguard), Shadow Protection if you want it, and Find Herbs or Find Minerals out in the world. Click one to cast it, out of combat.
+- **Your group's missing buffs**: Fortitude, Shadow Protection or Divine Spirit someone lacks, with how many; a click casts it on the first in reach.
+- **Small reminders beside the chat**: Well Fed (+5% XP from kills in Forever), reagents running low (candles, Light Feathers), worn gear and full bags.
+- **Proc animations**, small by default and each only with its talent: gold columns of light for Spirit Tap, faint violet ones for Dark Inspiration, a halo for Inner Focus, a ring at your feet for Focused Casting, a warm glow for Power Infusion. They work in combat.
+- **Shield bar**: what's left of your Power Word: Shield, Divine Aegis, Contingency Plan, a protection potion or any class's shield, each in its own colour, with Weakened Soul at its end.
+- **Five-second rule bar (MP5)** and a **wand swing timer**.
+- **Your big cooldowns back**: their icon big in the middle as each is ready again, one switch each.
+- **Your effects on your target** with their seconds: Shadow Word: Pain, Devouring Plague, Holy Fire, Vampiric Embrace, Shadow Weaving and its stacks, Shackle Undead, Hex of Weakness, and Weakened Soul on a friend you shielded.
+- **Silence ready** when your enemy target casts.
+- **Range to your target**, an **aggro warning** in groups and the **talent reset price** at your trainer.
