@@ -542,7 +542,17 @@ if len(sys.argv) > 3 and sys.argv[3] == "mage":
     S.canRepair = True
     G.MERCHANT = lua.table(17031)
     G.Fire("MERCHANT_SHOW")
-    check(list(printed) == [], f"a mage at a vendor who repairs and sells runes: not a line in the chat: {list(printed)}")
+    # Resetting talents at the trainer: the mage's own trainer, not PriestGod's business
+    S.money, S.server = 500000, 1795600000
+    G.POPUPS.CONFIRM_TALENT_WIPE = G.CreateFrame("Frame")
+    G.GOSSIP_OPTIONS = lua.eval('{ { gossipOptionID = 102, name = "I wish to unlearn my class or legacy talents." } }')
+    G.Fire("GOSSIP_SHOW")
+    G.Fire("CONFIRM_TALENT_WIPE", 10000, 0)
+    G.RunTimers()
+    G.ConfirmTalentWipe()
+    S.money = 490000
+    G.Fire("PLAYER_MONEY")
+    check(list(printed) == [], f"a mage at a vendor who repairs and sells runes, and resetting talents: not a line in the chat: {list(printed)}")
     check(len(list(ns.RepairReminders().values())) == 2 and len(list(ns.ReagentReminders().values())) == 1
           and len(list(ns.GroupBuffReminders().values())) == 1 and ns.GatherReminder() is not None,
           "every reason is there: worn gear, two free slots, low runes, a friend without Intellect, no herb tracking")
@@ -579,7 +589,7 @@ if len(sys.argv) > 3 and sys.argv[3] == "mage":
     ns.UpdateThreat()
     check(visible() == [], f"nor its aggro warning: {visible()}")
     out = slash("desbloquear" if es else "unlock")
-    check(not ns.unlocked and out == [L.PREFIX + L.ONLY_PRIESTS], f"moving the displays: it says it's for priests: {out}")
+    check(not ns.unlocked and out == [L.PREFIX + L.OTHER_CLASS], f"moving the displays: it says it's for priests: {out}")
     check(visible() == [], f"and nothing to drag: {visible()}")
     ns.SetUnlocked(True)
     check(not ns.unlocked and visible() == [], "from the minimap button or the options either")

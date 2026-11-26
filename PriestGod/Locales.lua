@@ -7,7 +7,7 @@ local L = {
 	YARDS = "yd",
 	METERS = "m",
 	NOT_IN_COMBAT = "not in combat: try again when the fight is over.",
-	ONLY_PRIESTS = "is for priests: on this character it shows nothing but its options and its minimap button.",
+	OTHER_CLASS = "is for priests: on this character it shows nothing but its options and its minimap button.",
 	UNLOCKED = "displays unlocked: drag them where you want them. /priestgod lock when you're done.",
 	LOCKED = "displays locked.",
 
@@ -241,7 +241,7 @@ local L = {
 if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.SUBTITLE = "Mejoras para sacerdotes"
 	L.NOT_IN_COMBAT = "no en combate: vuelve a probar cuando acabe la pelea."
-	L.ONLY_PRIESTS = "es para sacerdotes: con este personaje no enseña nada salvo sus opciones y su botón del minimapa."
+	L.OTHER_CLASS = "es para sacerdotes: con este personaje no enseña nada salvo sus opciones y su botón del minimapa."
 	L.UNLOCKED = "avisos desbloqueados: arrástralos donde quieras. /sacerdote bloquear cuando acabes."
 	L.LOCKED = "avisos bloqueados."
 

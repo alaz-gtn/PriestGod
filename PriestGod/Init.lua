@@ -151,9 +151,9 @@ end
 -- On another class the addon shows nothing at all, the chat included: the lines it writes on its
 -- own (a vendor's reagents, your gear at a repairer, from the files every ...God shares) stay quiet,
 -- and only what you ask for with a /priestgod command answers
-local asked = false
+ns.inCommand = false -- as in every ...God: true while a /priestgod command runs
 function ns.Print(msg)
-	if not asked and not ns.IsPriest() then return end
+	if not ns.inCommand and not ns.IsPriest() then return end
 	print(L.PREFIX .. msg)
 end
 
@@ -309,7 +309,7 @@ end
 function ns.SetUnlocked(on)
 	-- Another class: no samples and no handles to drag, nothing on screen
 	if not ns.IsPriest() then
-		print(L.PREFIX .. L.ONLY_PRIESTS)
+		print(L.PREFIX .. L.OTHER_CLASS)
 		ns.unlocked = false
 		return
 	end
@@ -356,9 +356,9 @@ SlashCmdList.PRIESTGOD = function(msg)
 	local command = ns.commands[word]
 	if command then
 		-- What a command says always answers, whatever your class
-		asked = true
+		ns.inCommand = true
 		local ok, err = pcall(command, word)
-		asked = false
+		ns.inCommand = false
 		if not ok then error(err, 0) end
 	else
 		Help()
