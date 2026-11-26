@@ -166,8 +166,8 @@ C_Spell.GetSpellCooldownDuration = function(id)
 end
 -- What your target is casting or channelling: the values the game hands over
 CASTING, CHANNEL = nil, nil
-UnitCastingInfo = function(u) if u == "target" and CASTING then return unpack(CASTING, 1, 9) end end
-UnitChannelInfo = function(u) if u == "target" and CHANNEL then return unpack(CHANNEL, 1, 8) end end
+UnitCastingInfo = function(u) if u == "target" and CASTING then return unpack(CASTING, 1, 10) end end
+UnitChannelInfo = function(u) if u == "target" and CHANNEL then return unpack(CHANNEL, 1, 11) end end
 C_NamePlate = { GetNamePlateForUnit = function() return G.plate end }
 UnitExists = function(u)
   if u == "target" then return G.target ~= nil end
@@ -267,7 +267,9 @@ function CreateFrame(kind, name, parent, template)
   function f:CreateTexture() return Texture() end
   -- A text made with a template has its font; one made without has none until it's given one
   function f:CreateFontString(_, _, template) local t = Texture() t.isFont = true if template then t.font = { template } end return t end
-  function f:SetAlpha(a) self.alpha = Unwrap(a) self.hiddenAlpha = issecretvalue(a) end
+  function f:SetAlpha(a) self.alpha = Unwrap(a) self.hiddenAlpha = issecretvalue(a) self.fromSecret = false end
+  -- The game's own show-or-hide from a secret yes or no
+  function f:SetAlphaFromBoolean(b, yes, no) if Unwrap(b) then self.alpha = yes else self.alpha = no end self.fromSecret = issecretvalue(b) end
   function f:SetStatusBarColor(...) self.barColor = { ... } end
   function f:SetShown(v) self.shown = v and true or false end
   function f:Hide() self.shown = false end function f:Show() self.shown = true end
@@ -612,7 +614,7 @@ G.Fire("ADDON_LOADED", "PriestGod")
 G.Fire("PLAYER_LOGIN")
 db = G.PriestGodDB
 check(db.buffs.enabled and db.range.enabled and db.food.enabled and db.shield.enabled and db.gather.enabled
-      and db.version == 1, "settings filled in from the defaults")
+      and db.version == 2, "settings filled in from the defaults")
 check(gold == (1, 0.82, 0.4), f"white with a gold accent: {gold}")
 check(icons() == [(1243, True, ""), (588, True, "")],
       f"no buffs on: Fortitude and Inner Fire, grey (Divine Spirit not learned yet): {icons()}")
@@ -1763,6 +1765,34 @@ G.Fire("UNIT_SPELLCAST_START", "target")
 check(not ialert.shown, "a cast that can't be interrupted: nothing")
 G.Fire("UNIT_SPELLCAST_INTERRUPTIBLE", "target")
 check(ialert.shown, "it can be again: back")
+# In a fight Forever may hide whether it can be cut: the game shows or hides the icon itself
+def alert_seen():
+    """what you'd see: the alert up, and what's in it not hidden by the game"""
+    inner = ialert.inner
+    return bool(ialert.shown) and not (inner is not None and inner.alpha == 0)
+
+
+G.CASTING = lua.table("Throw Bone", "", 1, 0, 0, False, 1, G.Hidden(True), 5003, 77)
+G.Fire("UNIT_SPELLCAST_START", "target")
+check(not alert_seen() and ialert.inner is not None and ialert.inner.fromSecret,
+      "a hidden 'can't be cut': the game hides the icon (the Throw Bone of an Undead Ravager)")
+G.CASTING = lua.table("Fireball", "", 1, 0, 0, False, 1, G.Hidden(False), 133, 78)
+G.Fire("UNIT_SPELLCAST_START", "target")
+check(alert_seen(), "a hidden 'can be cut': the game shows it")
+G.Fire("UNIT_SPELLCAST_NOT_INTERRUPTIBLE", "target")
+check(not ialert.shown, "the game says it can't be cut any more: gone")
+G.Fire("UNIT_SPELLCAST_INTERRUPTIBLE", "target")
+check(alert_seen(), "and that it can again: back, shown")
+G.CASTING = lua.table(G.SECRET, "", 1, 0, 0, False, G.SECRET, G.SECRET, G.SECRET, 79)
+G.Fire("UNIT_SPELLCAST_START", "target")
+check(ialert.shown, "everything hidden but the cast bar's number: still a cast")
+check(db.interrupt.size == 30 and ialert.width == 30, f"smaller by default: {ialert.width}")
+for saved, want in ((36, 30), (44, 44)):
+    old = lua.table(interrupt=lua.table(size=saved))
+    ns.MigrateSettings(old, False)
+    check(old.interrupt.size == want and old.version == 2, f"settings from 1.0.2, Silence alert at {saved}: {old.interrupt.size}")
+G.CASTING = lua.table("Fireball", "", 1, 0, 0, False, 1, False, 133)
+G.Fire("UNIT_SPELLCAST_START", "target")
 G.CASTING = None
 G.Fire("UNIT_SPELLCAST_STOP", "target")
 check(not ialert.shown, "the cast stops: gone")

@@ -53,18 +53,23 @@ local function Reach()
 	return within == true or within == 1
 end
 
--- What the target is doing now: casting or channelling, and whether that can be interrupted. A
--- value the game hides still says it's casting
+-- What the target is doing now: casting or channelling, and whether that can't be interrupted. A
+-- value the game hides still says it's casting. Whether it can be cut comes as the game hands it
+-- over: in a fight Forever may hide it, and then it's kept secret (the game shows or hides the
+-- icon itself, below), not taken as a yes: that showed Silence for a spell no one can cut
 local function ReadCast()
 	if not UnitExists("target") then return false, false end
 	for _, read in ipairs({ UnitCastingInfo, UnitChannelInfo }) do
 		if read then
 			local values = { read("target") }
+			-- notInterruptible and the cast bar's number (never hidden) sit in different places for the two:
+			-- 8th and 10th of a cast, 7th and 11th of a channel
+			local shield, castBar
+			if read == UnitCastingInfo then shield, castBar = values[8], values[10] else shield, castBar = values[7], values[11] end
 			local name = values[1]
-			if ns.IsSecret(name) or name ~= nil then
-				-- notInterruptible: 8th of a cast, 7th of a channel
-				local shield = read == UnitCastingInfo and values[8] or values[7]
-				return true, not ns.IsSecret(shield) and shield == true
+			if ns.IsSecret(name) or name ~= nil or (not ns.IsSecret(castBar) and castBar ~= nil) then
+				if ns.IsSecret(shield) then return true, shield end
+				return true, shield == true
 			end
 		end
 	end
@@ -105,13 +110,19 @@ end
 function ns.UpdateInterrupt()
 	if not frame then return end
 	local show
+	local hidden = false -- whether it can be cut is a secret
 	if ns.unlocked or GetTime() < testUntil then
 		show = db.enabled and ns.IsPriest()
 	else
-		show = db.enabled and ns.IsPriest() and spell and casting and not locked and Hostile() and Ready() and Reach()
-			and not UnitIsDeadOrGhost("player")
+		-- A secret can't be compared: only a plain "can't be cut" hides it here
+		hidden = ns.IsSecret(locked)
+		show = db.enabled and ns.IsPriest() and spell and casting and (hidden or not locked) and Hostile() and Ready()
+			and Reach() and not UnitIsDeadOrGhost("player")
 	end
 	if show then
+		-- The game shows or hides what's inside as it knows: the secret is "can't be cut", true hides it
+		frame.inner:SetAlpha(1)
+		if hidden then pcall(frame.inner.SetAlphaFromBoolean, frame.inner, locked, 0, 1) end
 		Place()
 		if not frame.blink:IsPlaying() then frame.blink:Play() end
 		frame:Show()
@@ -154,17 +165,20 @@ events:SetScript("OnEvent", function(self, event, unit)
 		frame = CreateFrame("Frame", "PriestGodInterrupt", UIParent)
 		frame:SetFrameStrata("HIGH")
 		frame:Hide()
-		frame.glow = frame:CreateTexture(nil, "BACKGROUND", nil, -2)
+		-- Everything inside a frame of its own: the game hides it when the cast can't be cut
+		frame.inner = CreateFrame("Frame", nil, frame)
+		frame.inner:SetAllPoints()
+		frame.glow = frame.inner:CreateTexture(nil, "BACKGROUND", nil, -2)
 		frame.glow:SetTexture(ns.GLOW)
 		frame.glow:SetBlendMode("ADD")
 		frame.glow:SetPoint("CENTER")
 		frame.glow:SetVertexColor(ns.ACCENT[1], ns.ACCENT[2], ns.ACCENT[3], 0.8)
-		frame.edge = frame:CreateTexture(nil, "BACKGROUND", nil, -1)
+		frame.edge = frame.inner:CreateTexture(nil, "BACKGROUND", nil, -1)
 		frame.edge:SetColorTexture(0, 0, 0, 1)
-		frame.icon = frame:CreateTexture(nil, "ARTWORK")
+		frame.icon = frame.inner:CreateTexture(nil, "ARTWORK")
 		frame.icon:SetAllPoints()
 		frame.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-		frame.text = frame:CreateFontString(nil, "OVERLAY")
+		frame.text = frame.inner:CreateFontString(nil, "OVERLAY")
 		frame.text:SetPoint("BOTTOM", frame, "TOP", 0, 3)
 		frame.text:SetTextColor(ns.ACCENT[1], ns.ACCENT[2], ns.ACCENT[3])
 		-- It catches the eye: the glow breathes quickly

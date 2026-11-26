@@ -84,7 +84,7 @@ local defaults = {
 			hex = true, weakened = true },
 	},
 	-- Silence ready while your enemy target casts (Interrupt.lua)
-	interrupt = { enabled = true, size = 36 },
+	interrupt = { enabled = true, size = 30 },
 	-- A swing timer for your wand: one bar, dim at first and lit up as the shot comes
 	wand = {
 		enabled = true, width = 180, height = 14,
@@ -368,7 +368,11 @@ end
 -- Settings saved by an older version, brought up to date. A new default doesn't reach settings
 -- already saved (Fill leaves them alone): a change to one goes here, with the version it came in
 function ns.MigrateSettings(saved, fresh)
-	saved.version = 1
+	-- 1.0.3: the Silence alert smaller, 30 rather than 36, unless you had made it another size
+	if not fresh and (saved.version or 1) < 2 and saved.interrupt and saved.interrupt.size == 36 then
+		saved.interrupt.size = 30
+	end
+	saved.version = 2
 end
 
 local frame = CreateFrame("Frame")

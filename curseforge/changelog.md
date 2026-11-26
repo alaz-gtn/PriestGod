@@ -1,3 +1,8 @@
+# 1.0.3
+
+- Silence ready no longer shows for spells that can't be interrupted (such as an Undead Ravager's Throw Bone). In combat Forever hides whether a cast can be cut, and that was taken as a yes; now the game itself shows or hides the icon.
+- The Silence alert is smaller by default (30). If you had changed its size, yours stays.
+
 # 1.0.2
 
 - On a character that isn't a priest, PriestGod now shows nothing but its options and its minimap button. It used to show the worn gear and free bag slots reminder beside the chat (over the other ...God addons' own), write vendor and repair lines in the chat, and show its samples when moving the displays or trying them.
