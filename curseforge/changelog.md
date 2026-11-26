@@ -1,3 +1,7 @@
+# 1.0.1
+
+- Your group's missing buffs: Divine Spirit no longer counts as missing on warriors and rogues, who have no mana for it to help.
+
 # 1.0.0
 
 First release, in English and Spanish.
