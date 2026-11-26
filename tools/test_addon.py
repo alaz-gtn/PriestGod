@@ -49,7 +49,7 @@ SPELLS = {
   [1706] = "Levitate", [1225503] = "Reagent Economy",
   [8122] = "Psychic Scream", [586] = "Fade", [15487] = "Silence", [6346] = "Fear Ward", [13908] = "Desperate Prayer",
   [2944] = "Devouring Plague", [14914] = "Holy Fire", [15257] = "Shadow Weaving", [15258] = "Shadow Weaving",
-  [9484] = "Shackle Undead", [9035] = "Hex of Weakness",
+  [9484] = "Shackle Undead", [9035] = "Hex of Weakness", [1459] = "Arcane Intellect", [3561] = "Teleport: Stormwind",
 }
 -- The minimap's tracking list: { name, spellID, active }
 TRACKING = {}
@@ -101,7 +101,7 @@ NUM_BAG_SLOTS = 4
 FOODS = { [700] = "Roast Raptor", [701] = "Freshly Baked Bread", [702] = "Spiced Wolf Meat",
   [703] = "Roasted Boar Meat", [704] = "Smoked Bear Meat" }
 -- Other items by name: the reagents
-ITEMS = { [17028] = "Holy Candle", [17029] = "Sacred Candle", [17056] = "Light Feather" }
+ITEMS = { [17028] = "Holy Candle", [17029] = "Sacred Candle", [17056] = "Light Feather", [17031] = "Rune of Teleportation" }
 -- What the merchant you talk to sells
 MERCHANT = {}
 GetMerchantNumItems = function() return #MERCHANT end
@@ -489,6 +489,87 @@ def casters():
             out.append((b.attrs["type"], b.attrs["spell"], b.attrs["unit"]))
     return out
 
+
+# ---------------------------------------------------------------- Another class: nothing on screen
+# Run on its own (a fresh login), as a mage with every reason for a reminder: PriestGod must show
+# nothing but its minimap button, write nothing in the chat on its own, and keep it so when moving
+# the displays or trying the samples
+if len(sys.argv) > 3 and sys.argv[3] == "mage":
+    S["class"] = "MAGE"
+    S.known = lua.table()
+    for i in (1459, 3561, 2383):  # Arcane Intellect, a Teleport (runes), Find Herbs
+        S.known[i] = True
+    S.free = lua.table_from({0: 2, 1: 0, 2: 0, 3: 0, 4: 0})
+    S.durability = lua.table_from({1: lua.table(10, 100)})
+    S.group = True
+    S.party = lua.table(party1=lua.table(name="Ana", auras=lua.table()))
+    G.TRACKING = lua.table(lua.table("Find Herbs", 2383, False))
+    S.wand = 5240
+    S.target = lua.table(hostile=True)
+    S.absorb = 300
+    S.manaMax, S.mana = 2000, 500
+    G.CASTING = lua.table("Fireball", "", 1, 0, 0, False, 1, False, 133)
+    G.Fire("ADDON_LOADED", "PriestGod")
+    G.Fire("PLAYER_LOGIN")
+    printed.clear()
+    for event in ("BAG_UPDATE_DELAYED", "UPDATE_INVENTORY_DURABILITY", "GROUP_ROSTER_UPDATE", "MINIMAP_UPDATE_TRACKING",
+                  "SPELLS_CHANGED"):
+        G.Fire(event)
+    G.Fire("UNIT_AURA", "player")
+    G.Fire("UNIT_ABSORB_AMOUNT_CHANGED", "player")
+    G.Fire("PLAYER_SWING", 1.5, 2)
+    G.Fire("START_AUTOREPEAT_SPELL")
+    G.Fire("UNIT_SPELLCAST_START", "target")
+    S.canRepair = True
+    G.MERCHANT = lua.table(17031)
+    G.Fire("MERCHANT_SHOW")
+    check(list(printed) == [], f"a mage at a vendor who repairs and sells runes: not a line in the chat: {list(printed)}")
+    check(len(list(ns.RepairReminders().values())) == 2 and len(list(ns.ReagentReminders().values())) == 1
+          and len(list(ns.GroupBuffReminders().values())) == 1 and ns.GatherReminder() is not None,
+          "every reason is there: worn gear, two free slots, low runes, a friend without Intellect, no herb tracking")
+
+    def visible():
+        seen = []
+        for name in ("PriestGodReminders", "PriestGodFood", "PriestGodFoodMenu", "PriestGodShield", "PriestGodMana",
+                     "PriestGodWand", "PriestGodRange", "PriestGodThreat", "PriestGodPulse", "PriestGodInterrupt",
+                     "PriestGodRespec"):
+            f = G.NAMED[name]
+            if f is not None and f.shown:
+                seen.append(name)
+        for label, f in (("procs", ns.ProcsState("spirit").spot), ("dots", ns.DotsState("pain").sample),
+                         ("weakened", ns.ShieldState().weak.sample)):
+            if f is not None and f.shown:
+                seen.append(label)
+        for f in G.FRAMES.values():
+            if f.template == "SecureActionButtonTemplate" and f.shown and (f.parent is None or f.parent.shown):
+                seen.append("button")
+        for f in ns.movers.values():
+            if f.mover.shown:
+                seen.append("mover " + f.moverKey)
+        return seen
+
+    for update in (ns.UpdateBuffs, ns.UpdateShield, ns.UpdateMana, ns.UpdateWand, ns.UpdateRange, ns.UpdateThreat,
+                   ns.UpdateDots, ns.UpdateProcsSample, ns.UpdateInterrupt):
+        update()
+    check(visible() == [], f"a mage sees nothing of PriestGod: {visible()}")
+    S.group = True
+    S.threat = lua.table(True, 3, 100, 130)
+    ns.UpdateThreat()
+    check(visible() == [], f"nor its aggro warning: {visible()}")
+    out = slash("desbloquear" if es else "unlock")
+    check(not ns.unlocked and out == [L.PREFIX + L.ONLY_PRIESTS], f"moving the displays: it says it's for priests: {out}")
+    check(visible() == [], f"and nothing to drag: {visible()}")
+    ns.SetUnlocked(True)
+    check(not ns.unlocked and visible() == [], "from the minimap button or the options either")
+    for word in ("procs", "dots", "wand", "silence", "cooldowns"):
+        slash(word)
+    check(visible() == [], f"trying the samples shows nothing either: {visible()}")
+    check(G.NAMED["PriestGodMinimapButton"].shown, "only the minimap button stays")
+    out = slash("buffs")
+    check(len(out) >= 2, "a command you type still answers")
+    print()
+    print("FAILURES:" if fails else f"All good as a mage ({LOCALE}).", fails if fails else "")
+    sys.exit(1 if fails else 0)
 
 # ---------------------------------------------------------------- Login: a level 20 priest
 S.known = lua.table()
@@ -1856,6 +1937,12 @@ S["class"] = "MAGE"
 G.Fire("GOSSIP_SHOW")
 check(not rnote.shown, "another class: not this addon's trainer")
 S["class"] = "PRIEST"
+
+# ---------------------------------------------------------------- And as another class, from a fresh login
+import subprocess
+sys.stdout.flush()
+mage = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), str(ADDON), LOCALE, "mage"])
+check(mage.returncode == 0, "logged in as a mage: PriestGod shows nothing (the run above)")
 
 print()
 blocked = sorted(set(G.BLOCKED.values()))

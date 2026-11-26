@@ -321,6 +321,8 @@ local ThinFont = ns.ThinFont
 
 local function Extras()
 	local list = {}
+	-- Another class sees nothing of it, not even the gear and bags every class has
+	if not ns.IsPriest() then return list end
 	if ns.unlocked then
 		-- A sample to drag around
 		if ns.db.food.enabled then list[#list + 1] = { icon = ns.SpellIcon(WELL_FED), text = L.FOOD_MISSING, food = true } end
@@ -333,7 +335,7 @@ local function Extras()
 			list[#list + 1] = { icon = ItemIcon(r.item), text = r.text, item = r.item, uses = r.uses, grey = r.count == 0 }
 		end
 	end
-	-- Worn gear and full bags (Repair.lua), for any class
+	-- Worn gear and full bags (Repair.lua): every class has them, but only a priest sees PriestGod's
 	if not inCombat and ns.RepairReminders then
 		for _, r in ipairs(ns.RepairReminders()) do
 			list[#list + 1] = { icon = r.icon, text = r.text }
@@ -573,7 +575,9 @@ function ns.UpdateBuffs()
 	-- Reagents.lua and Gathering.lua load first and may call before this file has logged in
 	if not db then return end
 	local list
-	if ns.unlocked then
+	if not ns.IsPriest() then
+		list = {} -- another class: nothing
+	elseif ns.unlocked then
 		-- Samples to drag around: one missing, one running out
 		list = {
 			{ icon = ns.SpellIcon(SPELLS.fortitude[1]), left = 0 },

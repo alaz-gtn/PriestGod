@@ -387,7 +387,8 @@ function ns.UpdateProcsSample()
 	if not spot then return end
 	local any = false
 	for _, e in ipairs(EFFECTS) do
-		local show = (ns.unlocked and db[e.key].enabled and Wanted(e)) or GetTime() < (e.testUntil or 0)
+		-- Another class sees nothing, not even a sample tried from the options
+		local show = ns.IsPriest() and ((ns.unlocked and db[e.key].enabled and Wanted(e)) or GetTime() < (e.testUntil or 0))
 		ShowSample(e, show and true or false)
 		any = any or show
 	end

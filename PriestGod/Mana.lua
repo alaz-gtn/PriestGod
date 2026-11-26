@@ -112,7 +112,7 @@ function ns.UpdateMana()
 	if ns.unlocked then
 		-- A sample to drag and size
 		Paint(true, 0.64, "3.2")
-		bar:SetShown(o.enabled)
+		bar:SetShown(o.enabled and ns.IsPriest())
 		return
 	end
 	if not (o.enabled and ns.IsPriest()) or UnitIsDeadOrGhost("player") or (o.onlyCombat and not inCombat) then

@@ -162,7 +162,7 @@ function ns.StyleShield()
 	weak:SetSize(side, side)
 	weak:ClearAllPoints()
 	weak:SetPoint("LEFT", bar, "RIGHT", 4, 0)
-	weak.sample:SetShown(ns.unlocked and o.enabled and o.weakened)
+	weak.sample:SetShown(ns.unlocked and o.enabled and o.weakened and ns.IsPriest())
 	if not InCombatLockdown() then
 		if weak.holder then
 			weak.holder:SetSize(side, side)
@@ -182,7 +182,7 @@ function ns.UpdateShield()
 		bar.status:SetValue(700)
 		bar.text:SetText(o.text and "700" or "")
 		bar.time:SetText(o.time and "22" or "")
-		bar:SetShown(o.enabled)
+		bar:SetShown(o.enabled and ns.IsPriest())
 		return
 	end
 	local now = GetTime()

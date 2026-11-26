@@ -148,7 +148,12 @@ local function Fill(saved, default)
 	return saved
 end
 
+-- On another class the addon shows nothing at all, the chat included: the lines it writes on its
+-- own (a vendor's reagents, your gear at a repairer, from the files every ...God shares) stay quiet,
+-- and only what you ask for with a /priestgod command answers
+local asked = false
 function ns.Print(msg)
+	if not asked and not ns.IsPriest() then return end
 	print(L.PREFIX .. msg)
 end
 
@@ -302,6 +307,12 @@ function ns.Movable(frame, key, defaultPoint, label)
 end
 
 function ns.SetUnlocked(on)
+	-- Another class: no samples and no handles to drag, nothing on screen
+	if not ns.IsPriest() then
+		print(L.PREFIX .. L.ONLY_PRIESTS)
+		ns.unlocked = false
+		return
+	end
 	if InCombatLockdown() then
 		ns.Print(L.NOT_IN_COMBAT)
 		return
@@ -344,7 +355,11 @@ SlashCmdList.PRIESTGOD = function(msg)
 	end
 	local command = ns.commands[word]
 	if command then
-		command(word)
+		-- What a command says always answers, whatever your class
+		asked = true
+		local ok, err = pcall(command, word)
+		asked = false
+		if not ok then error(err, 0) end
 	else
 		Help()
 	end

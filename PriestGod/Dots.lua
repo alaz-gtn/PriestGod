@@ -187,7 +187,8 @@ local function Build()
 end
 
 local function Sampling()
-	return (ns.unlocked and db.enabled and ns.IsPriest()) or GetTime() < sampleUntil
+	-- Another class sees nothing, not even a sample tried from the options
+	return ns.IsPriest() and ((ns.unlocked and db.enabled) or GetTime() < sampleUntil)
 end
 
 -- The samples: an icon for each you'd see, with some seconds

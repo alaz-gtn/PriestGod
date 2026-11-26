@@ -1,3 +1,7 @@
+# 1.0.2
+
+- On a character that isn't a priest, PriestGod now shows nothing but its options and its minimap button. It used to show the worn gear and free bag slots reminder beside the chat (over the other ...God addons' own), write vendor and repair lines in the chat, and show its samples when moving the displays or trying them.
+
 # 1.0.1
 
 - Your group's missing buffs: Divine Spirit no longer counts as missing on warriors and rogues, who have no mana for it to help.
