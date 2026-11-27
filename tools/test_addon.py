@@ -1883,7 +1883,7 @@ check(row_counts() == ["2"] and casters() == [("spell", FORT, "party1")], "Leo t
 G.REACH[FORT] = 30
 S.dist = 40
 G.Fire("GROUP_ROSTER_UPDATE")
-check(icons() == [(1243, True, "")] and casters() == [], "nobody in reach: the reminder, but nothing to click")
+check(icons() == [] and casters() == [], f"nobody in reach (another city, say): no reminder: {icons()}")
 G.REACH[FORT] = None
 S.dist = 27
 S.party.party1.auras = lua.table(PRAYER, DS, SP)
