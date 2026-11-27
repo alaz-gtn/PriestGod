@@ -23,11 +23,11 @@ local defaults = {
 	-- Herbalism or Mining: Find Herbs or Find Minerals on, out in the world (last: the one you had on)
 	gather = { enabled = true },
 	-- Reagents running low (candles, Light Feathers), beside the chat with the food reminder (Reagents.lua)
-	reagents = { enabled = true },
+	reagents = { enabled = true, buy = false },
 	-- Your buffs someone in your group is missing, in the row, a click casts it on them (GroupBuffs.lua)
 	groupBuffs = { enabled = true },
 	-- Worn gear (the worst piece under low %) and bags with bags free slots or fewer (Repair.lua)
-	repair = { enabled = true, low = 25, bags = 2 },
+	repair = { enabled = true, low = 25, bags = 2, auto = false },
 	food = { enabled = true },
 	-- At the class trainer: when the talent reset price drops. The trainer options seen to lead to the reset
 	respec = { enabled = true, options = {} },

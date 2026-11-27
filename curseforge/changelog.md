@@ -1,3 +1,8 @@
+# 1.1.0
+
+- **Repair at a merchant** (an option, off by default): talking to a merchant who repairs fixes everything you wear and carry with your money, and says in the chat what it cost; without enough money it says so. Only this class's addon does it, so with every ...God addon on you pay once.
+- **Buy your reagents at a merchant** (an option, off by default): a merchant who sells one you spend tops you up to a handful (10 runes, 20 powders, candles or feathers, 5 seeds...), only for the spells you know and not with Reagent Economy; it buys only what your money pays for and says in the chat what it bought and spent. Works with the low reagent reminder off too.
+
 # 1.0.3
 
 - Silence ready no longer shows for spells that can't be interrupted (such as an Undead Ravager's Throw Bone). In combat Forever hides whether a cast can be cut, and that was taken as a yes; now the game itself shows or hides the icon.
