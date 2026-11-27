@@ -1,3 +1,7 @@
+# 1.1.2
+
+- **Light Feathers, a little earlier**: the reminder now comes with 5 or fewer left (before, under 5).
+
 # 1.1.1
 
 - **Group buffs (Fortitude, Shadow Protection and Divine Spirit) only for who you can buff now**: a party member in another city, out of sight or out of range no longer counts, so being grouped with someone far away doesn't nag you. It looks again every couple of seconds while you're in a group (out of combat), so the reminder comes as soon as they walk up.
