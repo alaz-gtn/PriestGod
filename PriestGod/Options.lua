@@ -591,6 +591,7 @@ local function Build()
 		function() return db.reagents.enabled end, function(v) db.reagents.enabled = v ns.RefreshReagents() Buffs() end,
 		ns.ItemIcon(17029))
 	y = Check(page, y, ns.REAGENT_TEXT.OPT_BUY, function() return db.reagents.buy end, function(v) db.reagents.buy = v end)
+	y = Check(page, y, ns.REAGENT_MAP_TEXT.OPT_MAP, function() return db.reagents.map end, function(v) db.reagents.map = v ns.RefreshReagentMap() end)
 	y = Section(page, y, L.SEC_GROUP_BUFFS)
 	y = Check(page, y, L.OPT_GROUP_BUFFS, function() return db.groupBuffs.enabled end,
 		function(v) db.groupBuffs.enabled = v ns.RefreshGroupBuffs() Buffs() end, SpellIcon(21564))
