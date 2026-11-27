@@ -28,6 +28,7 @@ local defaults = {
 	groupBuffs = { enabled = true },
 	-- Worn gear (the worst piece under low %) and bags with bags free slots or fewer (Repair.lua)
 	repair = { enabled = true, low = 25, bags = 2, auto = false },
+	groupNeeds = { enabled = true, anywhere = false, blessing = "wisdom" },
 	food = { enabled = true },
 	-- At the class trainer: when the talent reset price drops. The trainer options seen to lead to the reset
 	respec = { enabled = true, options = {} },
