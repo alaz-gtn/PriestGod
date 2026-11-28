@@ -89,6 +89,14 @@ local function GlobalRunning()
 	return active and true or false
 end
 
+-- Shooting your wand: every shot shows your spells cooling down for a moment, one after another,
+-- and in combat its time is hidden: none of that is their own cooldown. It lasts while Shoot
+-- repeats and a little after the last shot
+local shooting, shotUntil = false, 0
+local function Shooting(now)
+	return shooting or now < shotUntil
+end
+
 -- Are you silenced, stunned or locked out of a school? Then the game shows every spell cooling down
 -- while it lasts, and none of that is the spell's own. nil when the game won't say
 local function Locked(spell)
@@ -229,7 +237,7 @@ local function Check(c)
 	local stale = c.blind and now - c.blind > 1
 	c.blind = nil
 	-- Half a second more: the game may say the silence is over a moment before the spells
-	if cooling and not c.real and Locked(c.spell) then c.lockedAt = now end
+	if cooling and not c.real and (Shooting(now) or Locked(c.spell)) then c.lockedAt = now end
 	if cooling and not c.real and c.lockedAt and now - c.lockedAt < 0.5 then
 		-- What it shows now may be the silence's: its wait starts again when that is over
 		c.own, c.since = false, now
@@ -328,6 +336,8 @@ events:SetScript("OnEvent", function(self, event, unit, _, spellID)
 		self:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 		self:RegisterEvent("SPELLS_CHANGED")
 		self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+		pcall(self.RegisterEvent, self, "START_AUTOREPEAT_SPELL") -- an event the game doesn't have would stop the file
+		pcall(self.RegisterEvent, self, "STOP_AUTOREPEAT_SPELL")
 		ns.StyleCooldowns()
 		Watch()
 	elseif event == "SPELLS_CHANGED" then
@@ -344,6 +354,12 @@ events:SetScript("OnEvent", function(self, event, unit, _, spellID)
 		end
 		Watch()
 	elseif event == "SPELL_UPDATE_COOLDOWN" then
+		Watch()
+	elseif event == "START_AUTOREPEAT_SPELL" then
+		shooting = true
+		Watch()
+	elseif event == "STOP_AUTOREPEAT_SPELL" then
+		shooting, shotUntil = false, GetTime() + 2.5 -- the last shot's wait
 		Watch()
 	end
 end)

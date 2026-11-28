@@ -1724,6 +1724,23 @@ cooldown(8122, isActive=False, duration=0, startTime=0, isOnGCD=False)
 poll()
 check(pulse_place.shown and part.icon.tex == 8122, "cooling down already when the silence came: it pulses when it's back")
 pulse_frame(2)
+# Shooting the wand: each shot shows the spells cooling down, its time hidden, the global one not running
+G.Fire("START_AUTOREPEAT_SPELL")
+for _ in range(10):
+    cooldown(8122, isActive=True, duration=G.SECRET, startTime=G.SECRET, isOnGCD=G.SECRET)
+    G.Fire("SPELL_UPDATE_COOLDOWN")
+    for _ in range(8):
+        S.now = S.now + 0.2
+        poll()
+check(not pulse_place.shown, "shooting the wand: no pulse while it shoots")
+G.Fire("STOP_AUTOREPEAT_SPELL")
+for _ in range(8):
+    S.now = S.now + 0.2
+    poll()
+cooldown(8122, isActive=False, duration=G.SECRET, startTime=G.SECRET, isOnGCD=G.SECRET)
+poll()
+check(not pulse_place.shown, "the wand stopped, its last shot over: no pulse")
+S.now = S.now + 3
 S.combat = False
 # Two back at once: one after the other
 for sp in (8122, 14751):

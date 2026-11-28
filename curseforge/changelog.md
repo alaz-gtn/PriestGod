@@ -1,3 +1,7 @@
+# 1.3.4
+
+- No false "cooldown back" pulse after shooting your wand: each shot shows your spells cooling down for a moment, and in combat that was taken for their own cooldowns, so they pulsed when you stopped shooting.
+
 # 1.3.3
 
 - **No more Lua errors in a group** ("Auras cannot be accessed when secret"): when a party member was fighting and you weren't, the game hides their buffs, and asking for them is an error in Forever. Now the addon checks first and leaves that member out until the fight is over.
