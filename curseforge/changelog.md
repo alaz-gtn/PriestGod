@@ -1,3 +1,7 @@
+# 1.3.5
+
+- No false "cooldown back" pulse after a run of instant spells in combat when the game won't say whether the global cooldown is running: Psychic Scream and Fear Ward, cooling down together with Shadow Word: Pain (which has no cooldown of its own), are only the global cooldown, a silence or a wand shot. One of them still cooling down when the others are ready is its own cooldown, and it still pulses when it's back.
+
 # 1.3.4
 
 - No false "cooldown back" pulse after shooting your wand: each shot shows your spells cooling down for a moment, and in combat that was taken for their own cooldowns, so they pulsed when you stopped shooting.

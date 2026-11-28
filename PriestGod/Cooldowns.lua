@@ -54,11 +54,28 @@ local function Resolve(ids)
 	end
 end
 
+-- Psychic Scream and Fear Ward wait for the global cooldown, and a silence or a wand shot shows them
+-- cooling down at once too. Shadow Word: Pain as well, with no cooldown of its own (every priest's
+-- from level 4, before any of these): cooling down, it's only ever one of those. One of them ready
+-- says none of that is running, so another one still cooling down is on its own cooldown. Inner Focus
+-- and the rest stay out: not all of them wait for the global cooldown, and one ready while it runs
+-- would take it for a cooldown of their own
+local SHARED = { scream = true, fearWard = true }
+local REFERENCE = { key = "reference", ids = { 589, 594, 970, 992, 2767, 10892, 10893, 10894 } } -- Shadow Word: Pain
+local shared = {} -- the ones you know
+local coolingNow = {} -- what each one says, read once per look
+
 local function Learn()
 	for _, c in ipairs(COOLDOWNS) do
 		c.spell = Resolve(c.ids)
 		if not c.spell then c.since, c.own, c.blind = nil, false, nil end
 	end
+	REFERENCE.spell = Resolve(REFERENCE.ids)
+	wipe(shared)
+	for _, c in ipairs(COOLDOWNS) do
+		if SHARED[c.key] and c.spell then shared[#shared + 1] = c end
+	end
+	if REFERENCE.spell then shared[#shared + 1] = REFERENCE end
 end
 
 -- Is it cooling down? nil when the game won't say
@@ -108,6 +125,21 @@ local function Locked(spell)
 		local count = C_LossOfControl.GetActiveLossOfControlDataCount()
 		if type(count) == "number" and not ns.IsSecret(count) then return count > 0 end
 	end
+end
+
+-- Is it cooling down on its own? true: another one is ready. false: all of them are cooling down,
+-- the others not on their own cooldowns either. nil when it can't tell (only one of them known)
+local function Alone(c)
+	if not SHARED[c.key] then return nil end
+	local any = false
+	for _, other in ipairs(shared) do
+		if other ~= c then
+			local cooling = coolingNow[other]
+			if cooling == false then return true end
+			if cooling == true and not (other.real or other.own) then any = true end
+		end
+	end
+	if any then return false end
 end
 
 -- Is that its own cooldown and not the global one? nil when the game won't say
@@ -238,10 +270,15 @@ local function Check(c)
 	c.blind = nil
 	-- Half a second more: the game may say the silence is over a moment before the spells
 	if cooling and not c.real and (Shooting(now) or Locked(c.spell)) then c.lockedAt = now end
+	local alone
+	if cooling and not c.real and not c.own then alone = Alone(c) end
 	if cooling and not c.real and c.lockedAt and now - c.lockedAt < 0.5 then
 		-- What it shows now may be the silence's: its wait starts again when that is over
 		c.own, c.since = false, now
+	elseif alone == false then
+		c.since = now -- all of them at once: the global cooldown, a silence or a shot. Its wait starts afresh
 	elseif cooling then
+		if alone then c.own, c.real = true, true end
 		local own = not c.own and Own(c, info)
 		if own then c.own, c.real = true, true end
 		-- Only the global cooldown, as the game says: its time doesn't count. Spells cast one after
@@ -268,6 +305,14 @@ local function Check(c)
 	end
 end
 
+-- One look at all of them: the shared ones read first, so each compares with the same moment
+local function Look()
+	for _, s in ipairs(shared) do
+		coolingNow[s] = (Cooling(s)) -- its first answer only
+	end
+	for _, c in ipairs(COOLDOWNS) do Check(c) end
+end
+
 -- Watched often only while one is cooling down, or just cast
 local poller = CreateFrame("Frame")
 poller:Hide()
@@ -282,12 +327,12 @@ poller:SetScript("OnUpdate", function(self, elapsed)
 	waited = waited + elapsed
 	if waited < POLL then return end
 	waited = 0
-	for _, c in ipairs(COOLDOWNS) do Check(c) end
+	Look()
 	if not Busy() then self:Hide() end
 end)
 
 local function Watch()
-	for _, c in ipairs(COOLDOWNS) do Check(c) end
+	Look()
 	if Busy() then poller:Show() end
 end
 

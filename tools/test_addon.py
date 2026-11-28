@@ -1741,6 +1741,55 @@ cooldown(8122, isActive=False, duration=G.SECRET, startTime=G.SECRET, isOnGCD=G.
 poll()
 check(not pulse_place.shown, "the wand stopped, its last shot over: no pulse")
 S.now = S.now + 3
+# In combat, with Psychic Scream, Fear Ward and Shadow Word: Pain known: the global cooldown shows
+# all three cooling down, and the game may not say a thing about it (no 61304, every time hidden).
+# Inner Focus, ready all along, doesn't count: it doesn't wait for the global cooldown
+know(6346)
+G.COOLDOWNS[61304] = None
+SHARED = (8122, 6346, 589)
+
+
+def all_cooling(active, only=SHARED):
+    for i in only:
+        cooldown(i, isActive=active, duration=G.SECRET, startTime=G.SECRET, isOnGCD=G.SECRET)
+
+
+def four_gcds():
+    for _ in range(4):
+        all_cooling(True)
+        G.Fire("SPELL_UPDATE_COOLDOWN")
+        for _ in range(7):
+            S.now = S.now + 0.2
+            poll()
+    all_cooling(False)
+    G.Fire("SPELL_UPDATE_COOLDOWN")
+
+
+four_gcds()
+check(not pulse_place.shown, "in combat, four global cooldowns in a row, the game saying nothing of them: no pulse")
+# The global one never running, as the game says: still all three at once, so not theirs
+G.COOLDOWNS[61304] = lua.table(isActive=False, duration=0, startTime=0)
+four_gcds()
+check(not pulse_place.shown, "the game says the global cooldown isn't running, and all three cool down together: no pulse")
+G.COOLDOWNS[61304] = None
+# Psychic Scream cast in the fight, unseen: once Fear Ward and Shadow Word: Pain are ready it still cools down
+G.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", G.SECRET)
+all_cooling(True)
+G.Fire("SPELL_UPDATE_COOLDOWN")
+S.now = S.now + 1.5
+all_cooling(False, (6346, 589))
+poll()
+check(ns.CooldownsState("scream").own, "Psychic Scream cooling down with the others ready: its own")
+for _ in range(10):
+    S.now = S.now + 1
+    poll()
+all_cooling(False, (8122,))
+poll()
+check(pulse_place.shown and part.icon.tex == 8122, "Psychic Scream back: its pulse")
+pulse_frame(2)
+for i in (6346, 589):
+    G.COOLDOWNS[i] = None
+know(6346, on=False)
 S.combat = False
 # Two back at once: one after the other
 for sp in (8122, 14751):
