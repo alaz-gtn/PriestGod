@@ -89,6 +89,19 @@ local function GlobalRunning()
 	return active and true or false
 end
 
+-- Are you silenced, stunned or locked out of a school? Then the game shows every spell cooling down
+-- while it lasts, and none of that is the spell's own. nil when the game won't say
+local function Locked(spell)
+	if C_Spell.GetSpellLossOfControlCooldown then
+		local _, duration = C_Spell.GetSpellLossOfControlCooldown(spell)
+		if type(duration) == "number" and not ns.IsSecret(duration) and duration > 0 then return true end
+	end
+	if C_LossOfControl and C_LossOfControl.GetActiveLossOfControlDataCount then
+		local count = C_LossOfControl.GetActiveLossOfControlDataCount()
+		if type(count) == "number" and not ns.IsSecret(count) then return count > 0 end
+	end
+end
+
 -- Is that its own cooldown and not the global one? nil when the game won't say
 local function Own(c, info)
 	local duration = info.duration
@@ -215,15 +228,21 @@ local function Check(c)
 	-- After a stretch where the game wouldn't say, what it says now may be old news
 	local stale = c.blind and now - c.blind > 1
 	c.blind = nil
-	if cooling then
+	-- Half a second more: the game may say the silence is over a moment before the spells
+	if cooling and not c.real and Locked(c.spell) then c.lockedAt = now end
+	if cooling and not c.real and c.lockedAt and now - c.lockedAt < 0.5 then
+		-- What it shows now may be the silence's: its wait starts again when that is over
+		c.own, c.since = false, now
+	elseif cooling then
 		local own = not c.own and Own(c, info)
-		if own then c.own = true end
+		if own then c.own, c.real = true, true end
 		-- Only the global cooldown, as the game says: its time doesn't count. Spells cast one after
 		-- another chain them for longer than any one, and that isn't the spell's own coming back.
 		-- In combat it may not say whose it is: while the global one runs, the wait doesn't start
 		local global = not c.own and own == nil and GlobalRunning()
 		if c.own then
 			c.since = c.since or now
+			c.real = true -- seen for real as its own
 		elseif own == false or global and not c.real then
 			c.since = now -- the global one, or maybe: its wait starts afresh
 		else
@@ -235,9 +254,9 @@ local function Check(c)
 			and not UnitIsDeadOrGhost("player") then
 			ns.PulseCooldown(c.spell)
 		end
-		c.since, c.own, c.real = nil, false, nil
+		c.since, c.own, c.real, c.lockedAt = nil, false, nil, nil
 	elseif c.own and c.castAt and now - c.castAt > 1 then
-		c.own = false -- the cast never showed a cooldown
+		c.own, c.real = false, nil -- the cast never showed a cooldown
 	end
 end
 

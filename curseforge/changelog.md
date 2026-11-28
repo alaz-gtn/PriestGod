@@ -1,3 +1,7 @@
+# 1.3.2
+
+- No false "cooldown back" pulse after a silence, a stun or a school lockout: while one lasts the game shows every spell cooling down, and when it ended the spells pulsed as if their own cooldowns were back. A spell that was already cooling down still pulses when it's really back.
+
 # 1.3.1
 
 - No more false "cooldown back" pulses in combat. With instant spells cast one after another the global cooldown never stops, and Forever hides whose cooldown it is: that chain was taken for the spell's own cooldown, and a spell that wasn't cooling down pulsed when it ended. Now the global cooldown's own time doesn't count, and a spell cast in combat still pulses when it's really back.

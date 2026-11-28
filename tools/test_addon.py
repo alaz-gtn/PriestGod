@@ -157,6 +157,9 @@ C_UnitAuras = { GetAuraDataByIndex = function(unit, i)
   local t = G.auraTimes[name]
   return { name = name, expirationTime = t and t[1] or 0, duration = t and t[2] or 0, spellId = t and t[3] } end }
 C_Secrets = { ShouldAurasBeSecret = function() return G.secret end }
+-- Silenced, stunned or locked out of a school: how many of those are on you (G.LOC)
+G.LOC = 0
+C_LossOfControl = { GetActiveLossOfControlDataCount = function() return G.LOC end }
 -- Spell cooldowns, by spell: what C_Spell.GetSpellCooldown hands over
 COOLDOWNS = {}
 C_Spell.GetSpellCooldown = function(id) return COOLDOWNS[id] end
@@ -1685,6 +1688,42 @@ poll()
 check(pulse_place.shown and part.icon.tex == 8122, "in combat, Psychic Scream back after 30 s, even under other global cooldowns: pulse")
 pulse_frame(2)
 G.COOLDOWNS[61304] = None
+# A mob silences you: every spell shows cooling down for 4 s, and none of them was
+S.LOC = 1
+for _ in range(20):
+    hidden_cd()
+    S.now = S.now + 0.2
+    poll()
+S.LOC = 0
+cooldown(8122, isActive=False, duration=G.SECRET, startTime=G.SECRET, isOnGCD=G.SECRET)
+poll()
+check(not pulse_place.shown, "a silence ending: no pulse")
+S.LOC = 1
+cooldown(8122, isActive=True, duration=4, startTime=S.now, isOnGCD=False)
+G.Fire("SPELL_UPDATE_COOLDOWN")
+for _ in range(20):
+    S.now = S.now + 0.2
+    poll()
+S.LOC = 0  # the game says it's over a moment before the spells
+S.now = S.now + 0.2
+poll()
+cooldown(8122, isActive=False, duration=0, startTime=0, isOnGCD=False)
+S.now = S.now + 0.1
+poll()
+check(not pulse_place.shown, "a silence ending, its time showing: no pulse")
+# Psychic Scream already cooling down when the silence comes: it still pulses when it's back
+cast(8122)
+cooldown(8122, isActive=True, duration=30, startTime=S.now, isOnGCD=False)
+G.Fire("SPELL_UPDATE_COOLDOWN")
+S.LOC = 1
+S.now = S.now + 4
+poll()
+S.LOC = 0
+S.now = S.now + 26
+cooldown(8122, isActive=False, duration=0, startTime=0, isOnGCD=False)
+poll()
+check(pulse_place.shown and part.icon.tex == 8122, "cooling down already when the silence came: it pulses when it's back")
+pulse_frame(2)
 S.combat = False
 # Two back at once: one after the other
 for sp in (8122, 14751):
