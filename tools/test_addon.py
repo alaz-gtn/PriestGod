@@ -1646,6 +1646,45 @@ cooldown(8122, isActive=False, duration=G.SECRET, isOnGCD=G.SECRET, secretZero=T
 poll()
 check(pulse_place.shown and part.icon.tex == 8122, "in combat, back after 30 s: longer than any global cooldown, so it was its own")
 pulse_frame(2)
+# In combat, instant spells one after another: the global cooldown never stops, and the game
+# won't say whose cooldown it is (its timer may even count the global one)
+def gcd(active):
+    G.COOLDOWNS[61304] = lua.table(isActive=active, duration=G.SECRET, startTime=G.SECRET)
+
+
+def hidden_cd():
+    cooldown(8122, isActive=True, duration=G.SECRET, startTime=G.SECRET, isOnGCD=G.SECRET)
+
+
+for _ in range(5):
+    gcd(True)
+    hidden_cd()
+    G.Fire("SPELL_UPDATE_COOLDOWN")
+    for _ in range(7):
+        S.now = S.now + 0.2
+        poll()
+gcd(False)
+cooldown(8122, isActive=False, duration=G.SECRET, startTime=G.SECRET, isOnGCD=G.SECRET)
+poll()
+check(not pulse_place.shown, "in combat, five global cooldowns in a row: no pulse")
+# Psychic Scream cast in a fight, unseen: once the global cooldown is over it still cools down, so it's its own
+G.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", G.SECRET)
+gcd(True)
+hidden_cd()
+G.Fire("SPELL_UPDATE_COOLDOWN")
+S.now = S.now + 1.5
+gcd(False)
+poll()
+for _ in range(19):
+    gcd(_ % 2 == 0)
+    S.now = S.now + 1.5
+    poll()
+cooldown(8122, isActive=False, duration=G.SECRET, startTime=G.SECRET, isOnGCD=G.SECRET)
+gcd(True)
+poll()
+check(pulse_place.shown and part.icon.tex == 8122, "in combat, Psychic Scream back after 30 s, even under other global cooldowns: pulse")
+pulse_frame(2)
+G.COOLDOWNS[61304] = None
 S.combat = False
 # Two back at once: one after the other
 for sp in (8122, 14751):
