@@ -1,3 +1,7 @@
+# 1.3.3
+
+- **No more Lua errors in a group** ("Auras cannot be accessed when secret"): when a party member was fighting and you weren't, the game hides their buffs, and asking for them is an error in Forever. Now the addon checks first and leaves that member out until the fight is over.
+
 # 1.3.2
 
 - No false "cooldown back" pulse after a silence, a stun or a school lockout: while one lasts the game shows every spell cooling down, and when it ended the spells pulsed as if their own cooldowns were back. A spell that was already cooling down still pulses when it's really back.
