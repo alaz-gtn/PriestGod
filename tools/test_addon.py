@@ -853,7 +853,26 @@ G.Fire("BAG_UPDATE_DELAYED")
 check(menu_rows() == [(L.NO_XP_FOOD, None, None)], f"its text not loaded yet: not on the list ({menu_rows()})")
 S.tipsLoading = False
 G.Fire("BAG_UPDATE_DELAYED")
-check(menu_rows() == [("Roasted Boar Meat  x57", "item", "item:703")], f"and once it is, there it is: {menu_rows()}")
+
+
+def eats():
+    r = next(r for r in G.ShownIcons(food).values() if r.text.text == L.FOOD_MISSING)
+    return (r.attrs["type"], r.attrs["item"], bool(r.isFood), r.clickText)
+
+
+check(eats() == ("item", "item:703", False, L.CLICK_EAT) and not menu.shown,
+      f"and once it is, there it is; the only one: the row eats it, the list goes: {eats()}")
+food_row.scripts.OnEnter(food_row)
+check(list(G.TOOLTIP.values()) == [L.CLICK_EAT], f"its tooltip: the food, and a click eats it: {list(G.TOOLTIP.values())}")
+menu.Hide(menu)
+click(food_row)
+check(not menu.shown, "a click on it: no list")
+S.bags = lua.table_from({0: lua.table_from([lua.table(703, 57), lua.table(700, 5)])})
+G.Fire("BAG_UPDATE_DELAYED")
+check(eats() == (None, None, True, None), f"two of them again: the row opens the list: {eats()}")
+click(food_row)
+check(menu_rows() == [("Roasted Boar Meat  x57", "item", "item:703"), ("Roast Raptor  x5", "item", "item:700")],
+      f"both on it: {menu_rows()}")
 G.Fire("PLAYER_REGEN_DISABLED")
 check(not menu.shown, "a fight starts: the list goes")
 G.Fire("PLAYER_REGEN_ENABLED")

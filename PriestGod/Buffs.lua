@@ -310,14 +310,16 @@ local function FoodMissing()
 end
 
 -- Beside the chat, small, out of combat: the food reminder, and the reagents running low. A click
--- on the food one opens your XP food, so the rows are the game's protected buttons: they only
--- change out of combat
+-- on the food one opens your XP food, or eats it if it's the only one, so the rows are the game's
+-- protected buttons: they only change out of combat
 local ROW, ROW_GAP = 22, 2
 local extras = {}
 -- A dark bar with a gold stripe on its left, the icon in a thin gold frame and the text in white
 local TEXT = { 1, 1, 1 }
 -- A thin font for these: the game's narrow Arial
 local ThinFont = ns.ThinFont
+
+local foodStock = {} -- your XP food: { id, count }, in the order of your bags
 
 local function Extras()
 	local list = {}
@@ -328,7 +330,15 @@ local function Extras()
 		if ns.db.food.enabled then list[#list + 1] = { icon = ns.SpellIcon(WELL_FED), text = L.FOOD_MISSING, food = true } end
 		return list
 	end
-	if FoodMissing() then list[#list + 1] = { icon = ns.SpellIcon(WELL_FED), text = L.FOOD_MISSING, food = true } end
+	if FoodMissing() then
+		local r = { icon = ns.SpellIcon(WELL_FED), text = L.FOOD_MISSING, food = true }
+		-- Only one XP food in your bags: the click eats it, no list to pick it from
+		if #foodStock == 1 then
+			local id = foodStock[1].id
+			r.food, r.item, r.use, r.click = nil, id, "item:" .. id, L.CLICK_EAT
+		end
+		list[#list + 1] = r
+	end
 	-- Reagents running low (Reagents.lua): how many are left; the tooltip says what spends them
 	if ns.IsPriest() and not inCombat and not Dead() and ns.ReagentReminders then
 		for _, r in ipairs(ns.ReagentReminders()) do
@@ -353,14 +363,14 @@ local function Extra_OnEnter(self)
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
 		if GameTooltip.SetItemByID then GameTooltip:SetItemByID(self.item) end
 		if self.uses then GameTooltip:AddLine(self.uses, ACCENT[1], ACCENT[2], ACCENT[3]) end
+		if self.clickText then GameTooltip:AddLine(self.clickText, ACCENT[1], ACCENT[2], ACCENT[3]) end
 		GameTooltip:Show()
 	end
 end
 
--- The XP food in your bags: food whose tooltip promises Well Fed (in Forever, cooked food, which
--- also gives +5% XP from kills). Each item is looked at once its tooltip has loaded
+-- The XP food in your bags (foodStock, above): food whose tooltip promises Well Fed (in Forever,
+-- cooked food, which also gives +5% XP from kills). Each item is looked at once its tooltip has loaded
 local xpFood = {} -- by item: true / false
-local foodStock = {} -- { id, count }, in the order of your bags
 
 local function IsXPFood(id, bag, slot)
 	if xpFood[id] ~= nil then return xpFood[id] end
@@ -551,7 +561,11 @@ function UpdateExtras()
 		b.icon:SetDesaturated(r.food or r.grey or false)
 		ThinFont(b.text, 13)
 		b.text:SetText(r.text)
-		b.isFood, b.item, b.uses = r.food, r.item, r.uses
+		b.isFood, b.item, b.uses, b.clickText = r.food, r.item, r.uses, r.click
+		-- Your only XP food: a click eats it (the game's own item use, so the button is protected)
+		local kind = r.use and "item" or nil
+		if b:GetAttribute("type") ~= kind then b:SetAttribute("type", kind) end
+		if b:GetAttribute("item") ~= r.use then b:SetAttribute("item", r.use) end
 		-- The open list follows its row, and goes with it
 		if r.food and menu:IsShown() then
 			if menuAnchor ~= b then
