@@ -4,7 +4,7 @@
 ## Notes-esES: Mejoras para sacerdotes: avisos clicables de Entereza, Fuego interno, Espíritu divino, Forma de las Sombras, bufo racial, rastreo de recolección, bufos que le faltan al grupo, reactivos bajos, equipo gastado, bolsas llenas y comida, barra de Palabra de poder: escudo con Alma debilitada, barra de la regla de los 5 segundos, barra de golpe de la varita, animaciones pequeñas con Spirit Tap, Dark Inspiration, Foco interno, Focused Casting e Infusión de poder, aviso de tus cooldowns importantes, tus efectos en el objetivo con sus segundos, Silencio listo cuando el objetivo lanza, distancia al objetivo y aviso de agro. /sacerdote
 ## Notes-esMX: Mejoras para sacerdotes: avisos clicables de Entereza, Fuego interno, Espíritu divino, Forma de las Sombras, bufo racial, rastreo de recolección, bufos que le faltan al grupo, reactivos bajos, equipo gastado, bolsas llenas y comida, barra de Palabra de poder: escudo con Alma debilitada, barra de la regla de los 5 segundos, barra de golpe de la varita, animaciones pequeñas con Spirit Tap, Dark Inspiration, Foco interno, Focused Casting e Infusión de poder, aviso de tus cooldowns importantes, tus efectos en el objetivo con sus segundos, Silencio listo cuando el objetivo lanza, distancia al objetivo y aviso de agro. /sacerdote
 ## Author: wowforeverplus
-## Version: 1.3.6
+## Version: 1.3.7
 ## Category: Class
 ## SavedVariables: PriestGodDB
 ## SavedVariablesPerCharacter: PriestGodCharDB
