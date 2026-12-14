@@ -2,7 +2,9 @@ local addonName, ns = ...
 
 -- In a dungeon or raid, a small row with the buffs your group could give you and you don't have:
 -- Arcane Intellect with a mage in the group, Fortitude with a priest, Mark of the Wild with a druid,
--- a blessing with a paladin (one per paladin: they don't stack from the same one). Your own class's
+-- a blessing with a paladin (in a party, one per paladin: they don't stack from the same one; in a
+-- raid, only while you carry none: 14 Dec 2026, with more paladins than blessings it asked for one
+-- all the time). The one shown is the one you picked, or, if you carry it, the first you lack. Your own class's
 -- buffs are left out: your addon reminds you of those already. A click asks for it in the group
 -- chat ("Missing Arcane Intellect"); the paladin's opens the blessings to pick which one to ask for.
 -- Out of combat only (the game hides other buffs in a fight, and that's when buffs are given).
@@ -148,13 +150,20 @@ local function Missing()
 		local givers = classes[g.class] or 0
 		if givers > 0 and g.class ~= me and not (g.mana and NO_MANA[me]) then
 			if g.blessing then
-				-- One blessing per paladin: lacking as long as you carry fewer than there are paladins
+				-- In a party, one blessing per paladin; in a raid, any (who gives which is the paladins' deal)
 				local carried = 0
 				for _, b in ipairs(BLESSINGS) do
 					if Has(names, b.ids) then carried = carried + 1 end
 				end
-				if carried < givers then
+				local wanted = (IsInRaid and IsInRaid()) and 1 or givers
+				if carried < wanted then
 					local b = Blessing(db.blessing)
+					if Has(names, b.ids) then
+						-- The one you picked is on you: the first you lack (and can use)
+						for _, other in ipairs(BLESSINGS) do
+							if not Has(names, other.ids) and not (other.mana and NO_MANA[me]) then b = other break end
+						end
+					end
 					list[#list + 1] = { key = g.key, icon = SpellIcon(b.ids[1]), name = SpellName(b.ids[1]) or b.key, blessing = true }
 				end
 			elseif not Has(names, g.ids) then

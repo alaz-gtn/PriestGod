@@ -2404,12 +2404,12 @@ local saved = { IsInInstance = IsInInstance, IsInGroup = IsInGroup, IsInRaid = I
 G.needs = { party = {}, buffs = {}, inside = false, sent = {} }
 IsInInstance = function() return G.needs.inside, G.needs.inside and "party" or "none" end
 IsInGroup = function() return #G.needs.party > 0 end
-IsInRaid = function() return false end
-UnitExists = function(u) local i = type(u) == "string" and u:match("^party(%d)$") if i then return G.needs.party[tonumber(i)] ~= nil end return saved.UnitExists(u) end
+IsInRaid = function() return G.needs.raid and true or false end
+UnitExists = function(u) local i = type(u) == "string" and (u:match("^party(%d)$") or u:match("^raid(%d+)$")) if i then return G.needs.party[tonumber(i)] ~= nil end return saved.UnitExists(u) end
 UnitIsUnit = function(a, b) return a == b end
 UnitClass = function(u)
   if u == "player" then return "X", G.needs.class end
-  local i = type(u) == "string" and u:match("^party(%d)$")
+  local i = type(u) == "string" and (u:match("^party(%d)$") or u:match("^raid(%d+)$"))
   if i then return "X", G.needs.party[tonumber(i)] end
   return saved.UnitClass(u)
 end
@@ -2473,6 +2473,19 @@ if "blessing" in want:
           f"picking Kings asks for it and remembers it: {list(N.sent.values())[-1]}")
     N.buffs = lua.table(name_of(25898))
     check("blessing" not in shown(), "Greater Blessing of Kings on you, one paladin: no blessing missing")
+    # Two paladins in the party, Kings (the one picked) on you: the other one, not Kings again
+    N.party = lua.table("PALADIN", "PALADIN")
+    shown()
+    bl = [b for b in (st.buttons[i] for i in range(1, len(st.buttons) + 1)) if b.shown and b.entry.key == "blessing"]
+    check(len(bl) == 1 and bl[0].entry.name != name_of(20217), "two paladins, Kings on you: asks for another blessing, not Kings")
+    # A raid with more paladins than blessings you'd carry: one on you is enough (14 Dec 2026)
+    N.raid = True
+    N.party = lua.table("PALADIN", "PALADIN", "PALADIN", "PALADIN", "PALADIN")
+    check("blessing" not in shown(), "a raid with five paladins, one blessing on you: nothing asked")
+    N.buffs = lua.table()
+    check("blessing" in shown(), "a raid, no blessing on you: asked")
+    N.raid = None
+    N.party = lua.table(*party)
     N.buffs = lua.table()
     db.groupNeeds.blessing = "wisdom"
 N.combat = True
